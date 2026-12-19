@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PAK PARTY — لائیو آڈیو چیٹ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg: #05261f; --deep: #041d17; --card: #083329; --gold: #d4af37; --gold2: #f4d878; --text: #ffffff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Vazirmatn', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .card { background: var(--card); border: 1px solid rgba(212,175,55,.45); border-radius: 20px; padding: 16px; }
+    .btn-gold { background: linear-gradient(135deg, #f0d375, #d4af37); color: #041d17; border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-outline { background: var(--deep); color: var(--gold2); border: 1px solid rgba(212,175,55,.45); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-family: inherit; }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px 16px 88px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid rgba(212,175,55,.35); background: var(--deep); position: sticky; top: 0; z-index: 20; }
+    .brand { font-family: 'Cinzel', serif; color: var(--gold2); font-size: 20px; letter-spacing: 2px; font-weight: 700; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--deep); border-top: 1px solid rgba(212,175,55,.35); padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 30; }
+    .nav button { background: none; border: 0; color: #b5cfc5; font-family: inherit; font-size: 12px; padding: 6px; cursor: pointer; }
+    .nav button.active { color: var(--gold2); font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); background: #0c4235; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--gold2); }
+    input, select, textarea { width: 100%; background: var(--deep); color: #fff; border: 1px solid rgba(212,175,55,.4); border-radius: 12px; padding: 10px 12px; font-family: inherit; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: var(--deep); border: 1px solid var(--gold); color: var(--gold2); padding: 10px 18px; border-radius: 14px; font-size: 13px; z-index: 90; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="topbar">
+      <span class="brand">PAK PARTY</span>
+      <button id="btnNewRoom" class="btn-gold hidden" onclick="createRoom()">نیا روم</button>
+    </div>
+
+    <!-- Agreement & Google Login -->
+    <div id="authView" class="container" style="max-width:460px; margin-top:28px;">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--gold2)">شروعاتی ایگریمنٹ اور شرائط</h2>
+        <p style="font-size:13px;line-height:1.8">
+          • ڈائمنڈز صرف ایپ کے اندر فریم اور انٹری خریدنے میں استعمال ہوں گے۔<br>
+          • کوائن صرف گوگل پلے بلنگ سے حاصل ہوں گے۔<br>
+          • کوئی کوائن یا ڈائمنڈ منتقل، فروخت یا نقد میں تبدیل نہیں ہوگا۔<br>
+          • تحفہ بھیجنے پر کوائن سینڈر سے کٹیں اور وصول کنندہ کو 1:1 ڈائمنڈز ملیں۔
+        </p>
+        <label style="display:flex;gap:8px;align-items:center;margin:14px 0;font-size:13px;">
+          <input type="checkbox" id="agreeChk" style="width:auto" />
+          <span>میں تمام شرائط قبول کرتا/کرتی ہوں</span>
+        </label>
+        <button class="btn-gold" style="width:100%" onclick="signInGoogle()">Gmail سے لاگ اِن کریں (Supabase Auth)</button>
+        <p style="font-size:11px;color:#b5cfc5;text-align:center;margin-top:10px;">
+          فون OTP اور Facebook — جلد آرہا ہے
+        </p>
+      </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="mainView" class="container hidden">
+      <div id="tab-home">
+        <div class="card" style="margin-bottom:14px;">
+          <strong style="color:var(--gold2)">لیڈر بورڈ (اس ہفتے)</strong>
+          <div style="font-size:13px;margin-top:6px;">PK مقابلہ جلد آرہا ہے</div>
+        </div>
+        <h3>لائیو رومز</h3>
+        <div id="roomsList" style="display:grid;gap:12px;"></div>
+      </div>
+
+      <div id="tab-store" class="hidden">
+        <h3 style="color:var(--gold2)">کوائن پیکیجز (Google Play Billing)</h3>
+        <div id="coinPacksList" class="grid-2"></div>
+        <h3 style="color:var(--gold2);margin-top:20px;">VIP لیولز (ماہانہ)</h3>
+        <div id="vipList" class="grid-2"></div>
+        <div class="card" style="margin-top:18px;text-align:center;">
+          <strong>ڈائمنڈز سے خریداری</strong>
+          <p style="font-size:13px;color:var(--gold2)">جلد آرہا ہے</p>
+        </div>
+      </div>
+
+      <div id="tab-game" class="hidden">
+        <div class="card" style="text-align:center;padding:36px 20px;">
+          <h2 style="color:var(--gold2)">لڈو گیم اور CP</h2>
+          <p>جلد آرہا ہے</p>
+        </div>
+      </div>
+
+      <div id="tab-profile" class="hidden">
+        <div id="profileCard" class="card"></div>
+        <div class="card" style="margin-top:12px;">
+          <strong style="color:var(--gold2)">BFF سیکشن</strong>
+          <p style="font-size:12px;color:#cde0d8">100,000 کوائن سے لگائیں، ختم کرنا مفت ہے۔</p>
+          <div style="display:flex;gap:8px;">
+            <input id="bffTarget" placeholder="BFF UUID" />
+            <button class="btn-gold" onclick="setBff()">لگائیں</button>
+          </div>
+          <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="removeBff()">مفت ختم کریں</button>
+        </div>
+        <button class="btn-outline" style="width:100%;margin-top:12px;" onclick="signOut()">لاگ آؤٹ</button>
+      </div>
+    </div>
+
+    <div id="bottomNav" class="nav hidden">
+      <button class="active" onclick="showTab('home', this)">ہوم</button>
+      <button onclick="showTab('store', this)">اسٹور</button>
+      <button onclick="showTab('game', this)">گیم</button>
+      <button onclick="showTab('profile', this)">پروفائل</button>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script>
+    // صرف اپنی Supabase Project URL اور ANON Key یہاں لگائیں (service_role کبھی نہ لگائیں!)
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let currentProfile = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function showTab(name, btn) {
+      ['home', 'store', 'game', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('#bottomNav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function signInGoogle() {
+      if (!document.getElementById('agreeChk').checked) return toast('پہلے شرائط قبول کریں۔');
+      if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return toast('پہلے SUPABASE_URL اور SUPABASE_ANON_KEY سیٹ کریں۔');
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.href }
+      });
+      if (error) toast(error.message);
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function loadApp() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      currentUser = user;
+      await sb.rpc('accept_agreement');
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('mainView').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('btnNewRoom').classList.remove('hidden');
+
+      const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      currentProfile = prof;
+      renderProfile();
+      await Promise.all([loadRooms(), loadStore()]);
+    }
+
+    function renderProfile() {
+      if (!currentProfile) return;
+      document.getElementById('profileCard').innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="avatar">${(currentProfile.display_name || 'PP').slice(0,2)}</div>
+          <div>
+            <div style="font-weight:700">${currentProfile.display_name}</div>
+            <div style="font-size:12px;color:var(--gold2)">${currentProfile.public_id} · VIP ${currentProfile.vip_level}</div>
+            <div style="font-size:12px;">کوائن: ${currentProfile.coins.toLocaleString()} · ڈائمنڈز: ${currentProfile.diamonds.toLocaleString()}</div>
+          </div>
+        </div>`;
+    }
+
+    async function loadRooms() {
+      const { data } = await sb.from('rooms').select('*, profiles(display_name)').eq('is_open', true);
+      const wrap = document.getElementById('roomsList');
+      wrap.innerHTML = (data || []).map(r => `
+        <div class="card">
+          <strong>${r.title}</strong>
+          <div style="font-size:12px;color:var(--gold2)">ہوسٹ: ${r.profiles?.display_name || ''}</div>
+        </div>`).join('') || '<div class="card">ابھی کوئی روم لائیو نہیں۔</div>';
+    }
+
+    async function loadStore() {
+      const { data: packs } = await sb.from('coin_packages').select('*').order('actual_price_pkr');
+      document.getElementById('coinPacksList').innerHTML = (packs || []).map(p => `
+        <div class="card">
+          <div style="font-weight:700">${Number(p.coins).toLocaleString()} کوائن</div>
+          ${p.bonus_coins > 0 ? `<div style="font-size:11px;color:#6ee7b7">+${Number(p.bonus_coins).toLocaleString()} اضافی</div>` : ''}
+          <button class="btn-gold" style="width:100%;margin-top:8px;" onclick="toast('Google Play Product: ${p.google_play_product_id}')">PKR ₹${p.display_price_pkr}</button>
+        </div>`).join('');
+
+      const { data: vips } = await sb.from('vip_plans').select('*').order('level');
+      document.getElementById('vipList').innerHTML = (vips || []).map(v => `
+        <div class="card">
+          <strong style="color:var(--gold2)">${v.label}</strong>
+          <div style="font-size:12px;margin:4px 0">${Number(v.price_coins).toLocaleString()} کوائن / ماہ</div>
+          <button class="btn-gold" style="width:100%;" onclick="buyVip(${v.level})">حاصل کریں</button>
+        </div>`).join('');
+    }
+
+    async function createRoom() {
+      const title = prompt('روم کا نام لکھیں:');
+      if (!title) return;
+      const { error } = await sb.from('rooms').insert({ title, host_id: currentUser.id });
+      if (error) return toast(error.message);
+      toast('روم بن گیا!');
+      loadRooms();
+    }
+
+    async function buyVip(level) {
+      const { error } = await sb.rpc('purchase_vip', { p_level: level });
+      if (error) return toast(error.message);
+      toast('VIP فعال ہو گیا!');
+      loadApp();
+    }
+
+    async function setBff() {
+      const id = document.getElementById('bffTarget').value.trim();
+      const { error } = await sb.rpc('set_bff', { p_target_id: id });
+      if (error) return toast(error.message);
+      toast('BFF لگ گیا!');
+      loadApp();
+    }
+
+    async function removeBff() {
+      const { error } = await sb.rpc('remove_bff');
+      if (error) return toast(error.message);
+      toast('BFF مفت ختم کر دیا گیا!');
+      loadApp();
+    }
+
+    loadApp();
+  </script>
+</body>
+</html>

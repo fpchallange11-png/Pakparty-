@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Inter", "Vazirmatn", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-emerald-base: #05261f;
+  --color-emerald-deep: #031a15;
+  --color-emerald-card: #083329;
+  --color-emerald-elevated: #0c4235;
+  --color-party-green: #22c55e;
+  --color-party-green-strong: #16a34a;
+  --color-gold: #d4af37;
+  --color-gold-bright: #f4d878;
+}
+
+@layer base {
+  html {
+    direction: ltr;
+    background-color: #f7faf8;
+    color: #111827;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.gold-btn {
+  background: linear-gradient(135deg, #f0d375 0%, #d4af37 52%, #b0881f 100%);
+  color: #041d17;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+.gold-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.gold-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.party-btn {
+  background: linear-gradient(90deg, #32d769 0%, #20c558 100%);
+  color: #ffffff;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
+}
+.party-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+.party-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.pp-card {
+  background: rgba(8, 51, 41, 0.84);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.pp-card-strong {
+  background: linear-gradient(180deg, rgba(12, 66, 53, 0.94) 0%, rgba(5, 38, 31, 0.98) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+/* Profile Frames */
+.frame-none {
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45);
+}
+.frame-vip-1 {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 4px #c7a22e, 0 0 10px rgba(212, 175, 55, 0.38);
+}
+.frame-vip-2 {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 4px #d4af37, 0 0 16px rgba(212, 175, 55, 0.58);
+}
+.frame-vip-3 {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 4.5px #f0d26c, 0 0 24px rgba(240, 210, 108, 0.74);
+}
+.frame-vip-4 {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 5px #fff0ad, 0 0 32px rgba(255, 240, 173, 0.92), 0 0 46px rgba(212, 175, 55, 0.55);
+}
+.frame-bff {
+  box-shadow: 0 0 0 2px #3a0d22, 0 0 0 4.5px #fb7185, 0 0 18px rgba(244, 114, 182, 0.65);
+}
+.frame-manager {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 4.5px #c084fc, 0 0 20px rgba(192, 132, 252, 0.65);
+}
+.frame-super_admin {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 4.5px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.6);
+}
+.frame-admin {
+  box-shadow: 0 0 0 2px #05261f, 0 0 0 3.5px #2dd4bf, 0 0 14px rgba(45, 212, 191, 0.45);
+}
+
+/* Voice wave animation for live seats & minimized mini-room widget */
+@keyframes voicePulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.16); opacity: 0.14; }
+}
+.voice-wave-ring {
+  animation: voicePulse 1.7s ease-out infinite;
+}
+
+@keyframes voiceBar {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+.voice-bar-1 { animation: voiceBar 0.7s ease-in-out infinite; }
+.voice-bar-2 { animation: voiceBar 0.7s ease-in-out 0.15s infinite; }
+.voice-bar-3 { animation: voiceBar 0.7s ease-in-out 0.3s infinite; }
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translateY(10px) scale(0.88); }
+  15% { opacity: 1; transform: translateY(-6px) scale(1.06); }
+  100% { opacity: 0; transform: translateY(-108px) scale(1.12); }
+}
+.animate-reaction-float {
+  animation: floatUpFade 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes giftPop {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-gift-banner {
+  animation: giftPop 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave-ring,
+  .voice-bar-1,
+  .voice-bar-2,
+  .voice-bar-3,
+  .animate-reaction-float,
+  .animate-gift-banner {
+    animation: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(24, 201, 100, 0.28);
+  border-radius: 9999px;
+}

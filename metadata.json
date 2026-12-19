@@ -1,0 +1,6 @@
+{
+  "name": "PAK PARTY",
+  "description": "Luxury emerald-green and gold mobile-first social live-audio, virtual gifting, reseller, Data Center rewards, and agency management platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
