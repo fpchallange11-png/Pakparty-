@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pak-party-app
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/bootstrap
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
